@@ -548,6 +548,17 @@ var _Date = smithy.NewSchema(smithy.ShapeID{
 	Name:      "Date",
 }, smithy.ShapeTypeTimestamp, 0)
 
+var DeleteReplication = smithy.NewSchema(smithy.ShapeID{
+	Namespace: "com.amazonaws.ecr",
+	Name:      "DeleteReplication",
+}, smithy.ShapeTypeStructure, 1)
+var DeleteReplication_enabled *smithy.Schema
+
+var _DeleteReplicationFlag = smithy.NewSchema(smithy.ShapeID{
+	Namespace: "com.amazonaws.ecr",
+	Name:      "DeleteReplicationFlag",
+}, smithy.ShapeTypeBoolean, 0)
+
 var DescribeImagesFilter = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
 	Name:      "DescribeImagesFilter",
@@ -1522,7 +1533,7 @@ var _PTCValidateFailure = smithy.NewSchema(smithy.ShapeID{
 var PullThroughCacheRule = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
 	Name:      "PullThroughCacheRule",
-}, smithy.ShapeTypeStructure, 9)
+}, smithy.ShapeTypeStructure, 10)
 var PullThroughCacheRule_ecrRepositoryPrefix *smithy.Schema
 
 var PullThroughCacheRule_upstreamRegistryUrl *smithy.Schema
@@ -1534,6 +1545,8 @@ var PullThroughCacheRule_registryId *smithy.Schema
 var PullThroughCacheRule_credentialArn *smithy.Schema
 
 var PullThroughCacheRule_customRoleArn *smithy.Schema
+
+var PullThroughCacheRule_upstreamRoleArn *smithy.Schema
 
 var PullThroughCacheRule_upstreamRepositoryPrefix *smithy.Schema
 
@@ -1839,10 +1852,12 @@ var _ReplicationErrorList_member *smithy.Schema
 var ReplicationRule = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
 	Name:      "ReplicationRule",
-}, smithy.ShapeTypeStructure, 2)
+}, smithy.ShapeTypeStructure, 3)
 var ReplicationRule_destinations *smithy.Schema
 
 var ReplicationRule_repositoryFilters *smithy.Schema
+
+var ReplicationRule_deleteReplication *smithy.Schema
 
 var _ReplicationRuleList = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
@@ -2123,7 +2138,7 @@ var _ScanOnPushFlag = smithy.NewSchema(smithy.ShapeID{
 var ScanStatus = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
 	Name:      "ScanStatus",
-}, smithy.ShapeTypeEnum, 10)
+}, smithy.ShapeTypeEnum, 11)
 var ScanStatus_IN_PROGRESS *smithy.Schema
 
 var ScanStatus_COMPLETE *smithy.Schema
@@ -2143,6 +2158,8 @@ var ScanStatus_FINDINGS_UNAVAILABLE *smithy.Schema
 var ScanStatus_LIMIT_EXCEEDED *smithy.Schema
 
 var ScanStatus_IMAGE_ARCHIVED *smithy.Schema
+
+var ScanStatus_IMAGE_SIZE_EXCEEDED *smithy.Schema
 
 var _ScanStatusDescription = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
@@ -2461,10 +2478,12 @@ var UploadNotFoundException_message *smithy.Schema
 var UpstreamRegistry = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
 	Name:      "UpstreamRegistry",
-}, smithy.ShapeTypeEnum, 9)
+}, smithy.ShapeTypeEnum, 10)
 var UpstreamRegistry_Ecr *smithy.Schema
 
 var UpstreamRegistry_EcrPublic *smithy.Schema
+
+var UpstreamRegistry_EcrPublicPremium *smithy.Schema
 
 var UpstreamRegistry_Quay *smithy.Schema
 
@@ -2637,7 +2656,7 @@ var CompleteLayerUploadResponse_layerDigest *smithy.Schema
 var CreatePullThroughCacheRuleRequest = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
 	Name:      "CreatePullThroughCacheRuleRequest",
-}, smithy.ShapeTypeStructure, 7)
+}, smithy.ShapeTypeStructure, 8)
 var CreatePullThroughCacheRuleRequest_ecrRepositoryPrefix *smithy.Schema
 
 var CreatePullThroughCacheRuleRequest_upstreamRegistryUrl *smithy.Schema
@@ -2650,12 +2669,14 @@ var CreatePullThroughCacheRuleRequest_credentialArn *smithy.Schema
 
 var CreatePullThroughCacheRuleRequest_customRoleArn *smithy.Schema
 
+var CreatePullThroughCacheRuleRequest_upstreamRoleArn *smithy.Schema
+
 var CreatePullThroughCacheRuleRequest_upstreamRepositoryPrefix *smithy.Schema
 
 var CreatePullThroughCacheRuleResponse = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
 	Name:      "CreatePullThroughCacheRuleResponse",
-}, smithy.ShapeTypeStructure, 8)
+}, smithy.ShapeTypeStructure, 9)
 var CreatePullThroughCacheRuleResponse_ecrRepositoryPrefix *smithy.Schema
 
 var CreatePullThroughCacheRuleResponse_upstreamRegistryUrl *smithy.Schema
@@ -2669,6 +2690,8 @@ var CreatePullThroughCacheRuleResponse_upstreamRegistry *smithy.Schema
 var CreatePullThroughCacheRuleResponse_credentialArn *smithy.Schema
 
 var CreatePullThroughCacheRuleResponse_customRoleArn *smithy.Schema
+
+var CreatePullThroughCacheRuleResponse_upstreamRoleArn *smithy.Schema
 
 var CreatePullThroughCacheRuleResponse_upstreamRepositoryPrefix *smithy.Schema
 
@@ -2759,7 +2782,7 @@ var DeletePullThroughCacheRuleRequest_registryId *smithy.Schema
 var DeletePullThroughCacheRuleResponse = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
 	Name:      "DeletePullThroughCacheRuleResponse",
-}, smithy.ShapeTypeStructure, 7)
+}, smithy.ShapeTypeStructure, 8)
 var DeletePullThroughCacheRuleResponse_ecrRepositoryPrefix *smithy.Schema
 
 var DeletePullThroughCacheRuleResponse_upstreamRegistryUrl *smithy.Schema
@@ -2771,6 +2794,8 @@ var DeletePullThroughCacheRuleResponse_registryId *smithy.Schema
 var DeletePullThroughCacheRuleResponse_credentialArn *smithy.Schema
 
 var DeletePullThroughCacheRuleResponse_customRoleArn *smithy.Schema
+
+var DeletePullThroughCacheRuleResponse_upstreamRoleArn *smithy.Schema
 
 var DeletePullThroughCacheRuleResponse_upstreamRepositoryPrefix *smithy.Schema
 
@@ -3663,7 +3688,7 @@ var UpdateImageStorageClassResponse_imageStatus *smithy.Schema
 var UpdatePullThroughCacheRuleRequest = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
 	Name:      "UpdatePullThroughCacheRuleRequest",
-}, smithy.ShapeTypeStructure, 4)
+}, smithy.ShapeTypeStructure, 5)
 var UpdatePullThroughCacheRuleRequest_registryId *smithy.Schema
 
 var UpdatePullThroughCacheRuleRequest_ecrRepositoryPrefix *smithy.Schema
@@ -3672,10 +3697,12 @@ var UpdatePullThroughCacheRuleRequest_credentialArn *smithy.Schema
 
 var UpdatePullThroughCacheRuleRequest_customRoleArn *smithy.Schema
 
+var UpdatePullThroughCacheRuleRequest_upstreamRoleArn *smithy.Schema
+
 var UpdatePullThroughCacheRuleResponse = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
 	Name:      "UpdatePullThroughCacheRuleResponse",
-}, smithy.ShapeTypeStructure, 6)
+}, smithy.ShapeTypeStructure, 7)
 var UpdatePullThroughCacheRuleResponse_ecrRepositoryPrefix *smithy.Schema
 
 var UpdatePullThroughCacheRuleResponse_registryId *smithy.Schema
@@ -3685,6 +3712,8 @@ var UpdatePullThroughCacheRuleResponse_updatedAt *smithy.Schema
 var UpdatePullThroughCacheRuleResponse_credentialArn *smithy.Schema
 
 var UpdatePullThroughCacheRuleResponse_customRoleArn *smithy.Schema
+
+var UpdatePullThroughCacheRuleResponse_upstreamRoleArn *smithy.Schema
 
 var UpdatePullThroughCacheRuleResponse_upstreamRepositoryPrefix *smithy.Schema
 
@@ -3759,7 +3788,7 @@ var ValidatePullThroughCacheRuleRequest_registryId *smithy.Schema
 var ValidatePullThroughCacheRuleResponse = smithy.NewSchema(smithy.ShapeID{
 	Namespace: "com.amazonaws.ecr",
 	Name:      "ValidatePullThroughCacheRuleResponse",
-}, smithy.ShapeTypeStructure, 8)
+}, smithy.ShapeTypeStructure, 9)
 var ValidatePullThroughCacheRuleResponse_ecrRepositoryPrefix *smithy.Schema
 
 var ValidatePullThroughCacheRuleResponse_registryId *smithy.Schema
@@ -3769,6 +3798,8 @@ var ValidatePullThroughCacheRuleResponse_upstreamRegistryUrl *smithy.Schema
 var ValidatePullThroughCacheRuleResponse_credentialArn *smithy.Schema
 
 var ValidatePullThroughCacheRuleResponse_customRoleArn *smithy.Schema
+
+var ValidatePullThroughCacheRuleResponse_upstreamRoleArn *smithy.Schema
 
 var ValidatePullThroughCacheRuleResponse_upstreamRepositoryPrefix *smithy.Schema
 
@@ -3864,6 +3895,8 @@ func init() {
 	CvssScoreDetails_version = CvssScoreDetails.AddMember("version", _Version)
 
 	_CvssScoreList_member = _CvssScoreList.AddMember("member", CvssScore)
+
+	DeleteReplication_enabled = DeleteReplication.AddMember("enabled", _DeleteReplicationFlag)
 
 	TagStatus_TAGGED = TagStatus.AddMember("TAGGED", smithyprelude.Unit)
 
@@ -4068,6 +4101,8 @@ func init() {
 	ScanStatus_LIMIT_EXCEEDED = ScanStatus.AddMember("LIMIT_EXCEEDED", smithyprelude.Unit)
 
 	ScanStatus_IMAGE_ARCHIVED = ScanStatus.AddMember("IMAGE_ARCHIVED", smithyprelude.Unit)
+
+	ScanStatus_IMAGE_SIZE_EXCEEDED = ScanStatus.AddMember("IMAGE_SIZE_EXCEEDED", smithyprelude.Unit)
 
 	ImageScanStatus_status = ImageScanStatus.AddMember("status", ScanStatus)
 
@@ -4371,6 +4406,8 @@ func init() {
 
 	UpstreamRegistry_EcrPublic = UpstreamRegistry.AddMember("EcrPublic", smithyprelude.Unit)
 
+	UpstreamRegistry_EcrPublicPremium = UpstreamRegistry.AddMember("EcrPublicPremium", smithyprelude.Unit)
+
 	UpstreamRegistry_Quay = UpstreamRegistry.AddMember("Quay", smithyprelude.Unit)
 
 	UpstreamRegistry_K8s = UpstreamRegistry.AddMember("K8s", smithyprelude.Unit)
@@ -4396,6 +4433,8 @@ func init() {
 	PullThroughCacheRule_credentialArn = PullThroughCacheRule.AddMember("credentialArn", _CredentialArn)
 
 	PullThroughCacheRule_customRoleArn = PullThroughCacheRule.AddMember("customRoleArn", _CustomRoleArn)
+
+	PullThroughCacheRule_upstreamRoleArn = PullThroughCacheRule.AddMember("upstreamRoleArn", _CustomRoleArn)
 
 	PullThroughCacheRule_upstreamRepositoryPrefix = PullThroughCacheRule.AddMember("upstreamRepositoryPrefix", _PullThroughCacheRuleRepositoryPrefix)
 
@@ -4530,6 +4569,8 @@ func init() {
 	ReplicationRule_destinations = ReplicationRule.AddMember("destinations", _ReplicationDestinationList)
 
 	ReplicationRule_repositoryFilters = ReplicationRule.AddMember("repositoryFilters", _RepositoryFilterList)
+
+	ReplicationRule_deleteReplication = ReplicationRule.AddMember("deleteReplication", DeleteReplication)
 
 	_ReplicationRuleList_member = _ReplicationRuleList.AddMember("member", ReplicationRule)
 
@@ -4743,6 +4784,8 @@ func init() {
 
 	CreatePullThroughCacheRuleRequest_customRoleArn = CreatePullThroughCacheRuleRequest.AddMember("customRoleArn", _CustomRoleArn)
 
+	CreatePullThroughCacheRuleRequest_upstreamRoleArn = CreatePullThroughCacheRuleRequest.AddMember("upstreamRoleArn", _CustomRoleArn)
+
 	CreatePullThroughCacheRuleRequest_upstreamRepositoryPrefix = CreatePullThroughCacheRuleRequest.AddMember("upstreamRepositoryPrefix", _PullThroughCacheRuleRepositoryPrefix)
 
 	CreatePullThroughCacheRuleResponse_ecrRepositoryPrefix = CreatePullThroughCacheRuleResponse.AddMember("ecrRepositoryPrefix", _PullThroughCacheRuleRepositoryPrefix)
@@ -4758,6 +4801,8 @@ func init() {
 	CreatePullThroughCacheRuleResponse_credentialArn = CreatePullThroughCacheRuleResponse.AddMember("credentialArn", _CredentialArn)
 
 	CreatePullThroughCacheRuleResponse_customRoleArn = CreatePullThroughCacheRuleResponse.AddMember("customRoleArn", _CustomRoleArn)
+
+	CreatePullThroughCacheRuleResponse_upstreamRoleArn = CreatePullThroughCacheRuleResponse.AddMember("upstreamRoleArn", _CustomRoleArn)
 
 	CreatePullThroughCacheRuleResponse_upstreamRepositoryPrefix = CreatePullThroughCacheRuleResponse.AddMember("upstreamRepositoryPrefix", _PullThroughCacheRuleRepositoryPrefix)
 
@@ -4828,6 +4873,8 @@ func init() {
 	DeletePullThroughCacheRuleResponse_credentialArn = DeletePullThroughCacheRuleResponse.AddMember("credentialArn", _CredentialArn)
 
 	DeletePullThroughCacheRuleResponse_customRoleArn = DeletePullThroughCacheRuleResponse.AddMember("customRoleArn", _CustomRoleArn)
+
+	DeletePullThroughCacheRuleResponse_upstreamRoleArn = DeletePullThroughCacheRuleResponse.AddMember("upstreamRoleArn", _CustomRoleArn)
 
 	DeletePullThroughCacheRuleResponse_upstreamRepositoryPrefix = DeletePullThroughCacheRuleResponse.AddMember("upstreamRepositoryPrefix", _PullThroughCacheRuleRepositoryPrefix)
 
@@ -5333,6 +5380,8 @@ func init() {
 
 	UpdatePullThroughCacheRuleRequest_customRoleArn = UpdatePullThroughCacheRuleRequest.AddMember("customRoleArn", _CustomRoleArn)
 
+	UpdatePullThroughCacheRuleRequest_upstreamRoleArn = UpdatePullThroughCacheRuleRequest.AddMember("upstreamRoleArn", _CustomRoleArn)
+
 	UpdatePullThroughCacheRuleResponse_ecrRepositoryPrefix = UpdatePullThroughCacheRuleResponse.AddMember("ecrRepositoryPrefix", _PullThroughCacheRuleRepositoryPrefix)
 
 	UpdatePullThroughCacheRuleResponse_registryId = UpdatePullThroughCacheRuleResponse.AddMember("registryId", _RegistryId)
@@ -5342,6 +5391,8 @@ func init() {
 	UpdatePullThroughCacheRuleResponse_credentialArn = UpdatePullThroughCacheRuleResponse.AddMember("credentialArn", _CredentialArn)
 
 	UpdatePullThroughCacheRuleResponse_customRoleArn = UpdatePullThroughCacheRuleResponse.AddMember("customRoleArn", _CustomRoleArn)
+
+	UpdatePullThroughCacheRuleResponse_upstreamRoleArn = UpdatePullThroughCacheRuleResponse.AddMember("upstreamRoleArn", _CustomRoleArn)
 
 	UpdatePullThroughCacheRuleResponse_upstreamRepositoryPrefix = UpdatePullThroughCacheRuleResponse.AddMember("upstreamRepositoryPrefix", _PullThroughCacheRuleRepositoryPrefix)
 
@@ -5402,6 +5453,8 @@ func init() {
 	ValidatePullThroughCacheRuleResponse_credentialArn = ValidatePullThroughCacheRuleResponse.AddMember("credentialArn", _CredentialArn)
 
 	ValidatePullThroughCacheRuleResponse_customRoleArn = ValidatePullThroughCacheRuleResponse.AddMember("customRoleArn", _CustomRoleArn)
+
+	ValidatePullThroughCacheRuleResponse_upstreamRoleArn = ValidatePullThroughCacheRuleResponse.AddMember("upstreamRoleArn", _CustomRoleArn)
 
 	ValidatePullThroughCacheRuleResponse_upstreamRepositoryPrefix = ValidatePullThroughCacheRuleResponse.AddMember("upstreamRepositoryPrefix", _PullThroughCacheRuleRepositoryPrefix)
 
