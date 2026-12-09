@@ -632,4 +632,4 @@ oras.land/oras-go/v2/registry/remote/auth
 oras.land/oras-go/v2/registry/remote/errcode
 oras.land/oras-go/v2/registry/remote/internal/errutil
 oras.land/oras-go/v2/registry/remote/retry
-# cyphar.com/go-pathrs => github.com/cyphar/libpathrs/go-pathrs v0.2.6
+# cyphar.com/go-pathrs => github.com/cyphar/libpathrs/go-pathrs v0.2.7
