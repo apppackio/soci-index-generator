@@ -81,4 +81,4 @@ require (
 	google.golang.org/protobuf v1.36.12 // indirect
 )
 
-replace cyphar.com/go-pathrs => github.com/cyphar/libpathrs/go-pathrs v0.2.6
+replace cyphar.com/go-pathrs => github.com/cyphar/libpathrs/go-pathrs v0.2.7
