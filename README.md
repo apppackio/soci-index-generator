@@ -43,8 +43,9 @@ Upstream's separate **filter Lambda is intentionally absent**, and there is no
 EventBridge rule. The build's CodeBuild project invokes the generator once per
 build after all of an image's tags are pushed (`SOCI_GENERATOR_FUNCTION_ARN`),
 and the function reads its repository and registry from `ECR_REPOSITORY` and
-`ECR_REGISTRY`. The builder sends only the tag to convert:
-`{"tag": "..."}`. The checks that matter (already converted, too large) run
+`ECR_REGISTRY`. The builder sends the tag to convert and,
+optionally, its platform: `{"tag": "...", "platform": "linux/arm64"}`. Without
+`platform` the index covers the platforms the image config declares. The checks that matter (already converted, too large) run
 inside the generator.
 
 ## Build, test, release

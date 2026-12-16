@@ -20,6 +20,7 @@ import (
 	"github.com/aws-ia/cfn-aws-soci-index-builder/soci-index-generator-lambda/utils/fs"
 	"github.com/aws-ia/cfn-aws-soci-index-builder/soci-index-generator-lambda/utils/log"
 	"github.com/aws-ia/cfn-aws-soci-index-builder/soci-index-generator-lambda/utils/metrics"
+	platformutil "github.com/aws-ia/cfn-aws-soci-index-builder/soci-index-generator-lambda/utils/platform"
 	registryutils "github.com/aws-ia/cfn-aws-soci-index-builder/soci-index-generator-lambda/utils/registry"
 	"github.com/aws/aws-lambda-go/lambda"
 	"github.com/aws/aws-lambda-go/lambdacontext"
@@ -30,7 +31,6 @@ import (
 	"github.com/awslabs/soci-snapshotter/soci/store"
 	"github.com/containerd/containerd/v2/core/content"
 	"github.com/containerd/containerd/v2/plugins/content/local"
-	"github.com/containerd/platforms"
 
 	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 )
@@ -144,6 +144,9 @@ func (inv *invocation) fail(ctx context.Context, msg string, err error) (string,
 // stack sets from its ECR repository.
 type ConversionRequest struct {
 	Tag string `json:"tag"`
+	// Platform is the optional target platform, e.g. "linux/arm64". Older
+	// builders omit it; the platform then comes from the image config.
+	Platform string `json:"platform,omitempty"`
 }
 
 func HandleRequest(ctx context.Context, req ConversionRequest) (string, error) {
@@ -300,7 +303,7 @@ func HandleRequest(ctx context.Context, req ConversionRequest) (string, error) {
 		Target: *desc,
 	}
 
-	indexDescriptor, err := buildIndex(ctx, dataDir, sociStore, image, sociIndexVersion)
+	indexDescriptor, err := buildIndex(ctx, dataDir, sociStore, image, sociIndexVersion, req.Platform)
 	if err != nil {
 		if err.Error() == ErrEmptyIndex.Error() {
 			log.Warn(ctx, SkipPushOnEmptyIndexMessage)
@@ -422,9 +425,8 @@ func initSociArtifactsDb(dataDir string) (*soci.ArtifactsDb, error) {
 }
 
 // Build soci index for an image and returns its ocispec.Descriptor
-func buildIndex(ctx context.Context, dataDir string, sociStore *store.SociStore, image images.Image, sociIndexVersion string) (*ocispec.Descriptor, error) {
+func buildIndex(ctx context.Context, dataDir string, sociStore *store.SociStore, image images.Image, sociIndexVersion, requestedPlatform string) (*ocispec.Descriptor, error) {
 	log.Info(ctx, "Building SOCI index")
-	platform := platforms.DefaultSpec() //nolint:staticcheck // TODO: migrate to new API when available
 
 	artifactsDb, err := initSociArtifactsDb(dataDir)
 	if err != nil {
@@ -445,14 +447,21 @@ func buildIndex(ctx context.Context, dataDir string, sociStore *store.SociStore,
 		return nil, err
 	}
 
+	available, err := images.Platforms(ctx, containerdStore, image.Target)
+	if err != nil {
+		return nil, err
+	}
+	selected, err := platformutil.Select(requestedPlatform, available)
+	if err != nil {
+		return nil, err
+	}
+	log.Info(ctx, fmt.Sprintf("Building SOCI index for platform(s): %s", platformutil.Format(selected)))
+	platform := selected[0]
+
 	// Build the SOCI index based on the specified version
 	if sociIndexVersion == "V2" {
 		// Use Convert() for V2 index generation
-		platforms, err := images.Platforms(ctx, containerdStore, image.Target)
-		if err != nil {
-			return nil, err
-		}
-		convertedOCIIndex, err := builder.Convert(ctx, image, soci.ConvertWithPlatforms(platforms...))
+		convertedOCIIndex, err := builder.Convert(ctx, image, soci.ConvertWithPlatforms(selected...))
 		if err != nil {
 			return nil, fmt.Errorf("failed to convert OCI index: %w", err)
 		}
