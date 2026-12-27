@@ -31,10 +31,10 @@ CLI and is not derivable from this repo, so supply your own app's stack name
 ```bash
 aws cloudformation describe-stack-resources --stack-name <your app's stack> \
   --logical-resource-id SociIndexGeneratorLambdaFunction \
-  --query 'StackResources[0].PhysicalResourceId' --output text   # (--query untested)
+  --query 'StackResources[0].PhysicalResourceId' --output text
 
 aws lambda get-function --function-name <that physical id> \
-  --query Configuration.CodeSha256 --output text                # (--query untested)
+  --query Configuration.CodeSha256 --output text
 
 # CodeSha256 is base64; convert to hex to compare with the release's hashes
 echo '<CodeSha256 value>' | base64 -d | od -An -tx1 | tr -d ' \n'; echo
@@ -53,8 +53,11 @@ not return the S3 key; it returns a presigned URL to Lambda's own copy.)
 
 ```bash
 aws cloudformation get-template --stack-name <your app's stack> \
-  --query TemplateBody --output text | grep -n 'soci-index-generator/'   # (untested)
+  --query TemplateBody --output json | grep -n 'soci-index-generator/'
 ```
+
+Use `--output json` here: AppPack templates are JSON, and `--output text` fails
+on them with `'str' object has no attribute 'items'`.
 
 ## Step 2: download what your account's Lambda was built from
 
@@ -210,19 +213,24 @@ under the S3 key would change without any error. If you pinned a hash from an
 earlier look at a release, a changed hash for the same tag is itself the
 finding.
 
-## What was and was not tested when this was written
+## What has been tested
 
-*As of 2026-11-12, describing the source at commit e65da78.*
+*As of 2026-12-16.*
 
-This procedure was written before the first release existed. The checksum
-commands (`make checksums`, `sha256sum -c`, `unzip -o ... bootstrap`) and the
-`CodeSha256` base64-to-hex conversion were run against a local development
-build. The steps that need a published release, a real S3 bucket or a deployed
-stack (the `aws` and `gh release download` commands, including every `--query`
-and grep marked untested above) had not been run. The statement that
-`CodeSha256` is the base64 SHA-256 of the package is AWS's documented
-behaviour, not something tested here. If one of those commands fails as
-written, the document is wrong, not you.
+Steps 1 to 3 were run as written on 2026-12-16 against an AppPack sandbox
+app whose Lambda runs v0.1.1. The Lambda's `CodeSha256` matched the release
+zip, the S3 copy was byte-identical to the release asset, and the release's
+`bootstrap.sha256` matched the binary in its zip. That run found the step 1
+`get-template` command failing with `--output text`; it now uses
+`--output json`.
 
-**Exit condition:** once the first release has been verified end to end,
-delete this section and record the result (date, tag, which hashes matched).
+Step 2 was also run for v0.2.0 in every region in `REGIONS.txt`: all nine S3
+copies are byte-identical to the release zip.
+
+Step 4 (rebuilding from source on a workstation) has not been run against a
+release yet. The release workflow runs the same comparison (`make
+repro-check`) on every tag, but that is the publisher checking itself, not
+an independent rebuild. The statement that `CodeSha256` is the base64 SHA-256
+of the package is AWS's documented behaviour, and the step 3 match above is
+consistent with it. If one of these commands fails as written, the document
+is wrong, not you.
